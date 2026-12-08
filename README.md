@@ -26,7 +26,13 @@ Máquina 1: 192.168.1.2
 Máquina 2: 192.168.1.3
 ...
 Máquina 10: 192.168.1.11
+IPs livres: 243
 ```
+
+## Validações
+
+- Mais de 253 máquinas → `Erro: uma rede /24 cabe no máximo 253 máquinas`
+- Quantidade que não é número ou é menor que 1 (ex.: `abc`, `0`) → `Erro: a quantidade precisa ser um número maior que 0`
 
 ## Conceitos
 
@@ -41,6 +47,7 @@ Máquina 10: 192.168.1.11
 - Ler valores do terminal com `process.argv`
 - Juntar textos com `+`
 - Repetir ações com o laço `for`
+- Validar entradas com `if`, `isNaN` e `||` (OU)
 
 ## Próximos passos
 
