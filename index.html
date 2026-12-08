@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora de Rede</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f2f5fa;
+      color: #1f2937;
+    }
+
+    /* ---------- CABEÇALHO ---------- */
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 32px 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 30px; }
+    header p { margin: 0; opacity: 0.9; }
+
+    main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
+
+    /* ---------- CARTÕES ---------- */
+    .cartao {
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .cartao h2 { margin: 0 0 16px; font-size: 20px; color: #1e3a8a; }
+
+    /* ---------- FORMULÁRIO ---------- */
+    .campos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #f8fafc;
+    }
+    input:focus, select:focus { outline: 2px solid #2563eb; background: white; }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 14px;
+      font-size: 17px;
+      font-weight: bold;
+      color: white;
+      background: #2563eb;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { background: #1e40af; }
+
+    /* ---------- RESULTADO ---------- */
+    .aviso {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #fff7ed;
+      border-left: 4px solid #f97316;
+    }
+    .erro { background: #fef2f2; border-left-color: #dc2626; }
+    .info-redes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .info-rede {
+      background: #eff6ff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .info-rede b { color: #1e3a8a; font-size: 16px; }
+
+    /* ---------- DESENHO ---------- */
+    #desenho { display: flex; flex-direction: column; align-items: center; }
+    .caixa {
+      border: 2px solid #1e3a8a;
+      border-radius: 10px;
+      padding: 8px 12px;
+      background: white;
+      text-align: center;
+      font-size: 14px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+    .linha { width: 2px; height: 22px; background: #1e3a8a; }
+    .grupos { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: flex-start; }
+    .grupo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 2px dashed #93c5fd;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fbff;
+    }
+    .nome-rede { font-weight: bold; margin-bottom: 8px; color: #1e3a8a; }
+    .pcs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 400px; }
+
+    .escondido { display: none; }
+
+    footer { text-align: center; color: #6b7280; font-size: 13px; padding-bottom: 24px; }
+    footer a { color: #2563eb; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🖧 Calculadora de Rede</h1>
+    <p>Monte sua rede e veja o desenho e o IP de cada computador</p>
+  </header>
+
+  <main>
+    <section class="cartao">
+      <h2>Configure a rede</h2>
+
+      <div class="campos">
+        <div>
+          <label for="redes">Quantas redes separadas?</label>
+          <input id="redes" type="number" value="1" min="1" max="10">
+        </div>
+
+        <div>
+          <label for="quantidade">Computadores em cada rede</label>
+          <input id="quantidade" type="number" value="10" min="1" max="253">
+        </div>
+
+        <div>
+          <label for="conversam">As redes conversam entre si?</label>
+          <select id="conversam">
+            <option value="sim">Sim</option>
+            <option value="nao">Não (cada rede isolada)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="tipo">A rede vai ter internet?</label>
+          <select id="tipo">
+            <option value="web">Web (com internet)</option>
+            <option value="intranet">Intranet (só rede interna)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="equipamento">Equipamento que liga os computadores</label>
+          <select id="equipamento">
+            <option value="switch">Switch</option>
+            <option value="roteador">Roteador</option>
+            <option value="hub">Hub</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="gerar()">Gerar rede</button>
+    </section>
+
+    <section id="cartao-resultado" class="cartao escondido">
+      <h2>Resultado</h2>
+      <div id="resultado"></div>
+    </section>
+
+    <section id="cartao-desenho" class="cartao escondido">
+      <h2>Desenho da rede</h2>
+      <div id="desenho"></div>
+    </section>
+  </main>
+
+  <footer>
+    Feito por Gabriel da Rosa ·
+    <a href="https://github.com/G4brielRosa98/calculadora-rede">ver o código no GitHub</a>
+  </footer>
+
+  <script>
+    function caixa(texto) {
+      return '<div class="caixa">' + texto + '</div>';
+    }
+
+    function aviso(texto) {
+      return '<div class="aviso">' + texto + '</div>';
+    }
+
+    const linha = '<div class="linha"></div>';
+
+    function mostrarErro(mensagem) {
+      document.getElementById("resultado").innerHTML = '<div class="aviso erro">' + mensagem + '</div>';
+      document.getElementById("desenho").innerHTML = "";
+      document.getElementById("cartao-resultado").classList.remove("escondido");
+      document.getElementById("cartao-desenho").classList.add("escondido");
+    }
+
+    function gerar() {
+      const redes = Number(document.getElementById("redes").value);
+      const quantidade = Number(document.getElementById("quantidade").value);
+      const conversam = document.getElementById("conversam").value;
+      const tipo = document.getElementById("tipo").value;
+      const equipamento = document.getElementById("equipamento").value;
+
+      // ---------- VALIDAÇÕES ----------
+      if (isNaN(redes) || redes < 1 || redes > 10) {
+        mostrarErro("Erro: escolha de 1 a 10 redes");
+        return;
+      }
+      if (isNaN(quantidade) || quantidade < 1 || quantidade > 253) {
+        mostrarErro("Erro: cada rede pode ter de 1 a 253 computadores");
+        return;
+      }
+
+      // O roteador aparece se tem internet, se foi escolhido,
+      // ou se as redes precisam conversar entre si
+      const temRoteador = tipo === "web" || equipamento === "roteador" || (redes > 1 && conversam === "sim");
+      const temGateway = tipo === "web" || (redes > 1 && conversam === "sim");
+
+      // ---------- TEXTO ----------
+      let texto = "";
+
+      if (tipo === "web" && equipamento !== "roteador") {
+        texto += aviso("⚠️ Para ter internet, precisa de 1 roteador também");
+      }
+      if (equipamento === "hub") {
+        texto += aviso("💡 O hub é antigo, prefira um switch");
+      }
+      if (redes > 1 && conversam === "sim") {
+        texto += aviso("🔗 O roteador liga as redes: elas conseguem conversar entre si");
+      }
+      if (redes > 1 && conversam === "nao") {
+        texto += aviso("🔒 As redes ficam isoladas: uma não enxerga a outra");
+      }
+
+      let infos = "";
+      for (let r = 1; r <= redes; r++) {
+        const rede = "192.168." + r;
+        let info = "<b>Rede " + r + "</b><br>";
+        info += "Rede: " + rede + ".0<br>";
+        info += "Máscara: 255.255.255.0 (/24)<br>";
+        if (temGateway) {
+          info += "Gateway: " + rede + ".1<br>";
+        } else {
+          info += "Gateway: nenhum<br>";
+        }
+        info += "Computadores: " + rede + ".2 até " + rede + "." + (quantidade + 1) + "<br>";
+        info += "Broadcast: " + rede + ".255<br>";
+        info += "IPs livres: " + (253 - quantidade);
+        infos += '<div class="info-rede">' + info + '</div>';
+      }
+      texto += '<div class="info-redes">' + infos + '</div>';
+
+      // ---------- DESENHO ----------
+      let nomeEquipamento = "🔀 Switch";
+      if (equipamento === "hub") {
+        nomeEquipamento = "🔌 Hub";
+      }
+
+      let desenho = "";
+
+      if (tipo === "web") {
+        desenho += caixa("🌐 Internet") + linha;
+      }
+
+      if (temRoteador) {
+        let textoRoteador = "📡 Roteador";
+        if (temGateway) {
+          for (let r = 1; r <= redes; r++) {
+            textoRoteador += "<br>192.168." + r + ".1";
+          }
+        }
+        desenho += caixa(textoRoteador) + linha;
+      }
+
+      let grupos = "";
+      for (let r = 1; r <= redes; r++) {
+        const rede = "192.168." + r;
+        let grupo = '<div class="nome-rede">Rede ' + r + ' (' + rede + '.0/24)</div>';
+
+        // Se o roteador já liga os PCs (1 rede só), não precisa de switch
+        if (!(equipamento === "roteador" && redes === 1)) {
+          grupo += caixa(nomeEquipamento) + linha;
+        }
+
+        let pcs = "";
+        for (let i = 1; i <= quantidade; i++) {
+          pcs += caixa("💻 PC " + i + "<br>" + rede + "." + (i + 1));
+        }
+        grupo += '<div class="pcs">' + pcs + '</div>';
+
+        grupos += '<div class="grupo">' + grupo + '</div>';
+      }
+      desenho += '<div class="grupos">' + grupos + '</div>';
+
+      document.getElementById("resultado").innerHTML = texto;
+      document.getElementById("desenho").innerHTML = desenho;
+      document.getElementById("cartao-resultado").classList.remove("escondido");
+      document.getElementById("cartao-desenho").classList.remove("escondido");
+    }
+  </script>
+</body>
+</html>
