@@ -10,23 +10,54 @@
   <p>Quantos computadores?</p>
   <input id="quantidade" type="number" value="10">
 
+  <p>A rede vai ter internet?</p>
+  <select id="tipo">
+    <option value="web">Web (com internet)</option>
+    <option value="intranet">Intranet (só rede interna)</option>
+  </select>
+
+  <p>Qual equipamento vai ligar os computadores?</p>
+  <select id="equipamento">
+    <option value="switch">Switch</option>
+    <option value="roteador">Roteador</option>
+    <option value="hub">Hub</option>
+  </select>
+
+  <br><br>
   <button onclick="gerar()">Gerar</button>
 
   <div id="resultado"></div>
 
   <script>
     function gerar() {
-        const quantidade = Number(document.getElementById("quantidade").value);
-        const rede = "192.168.1";
+      const quantidade = Number(document.getElementById("quantidade").value);
+      const tipo = document.getElementById("tipo").value;
+      const equipamento = document.getElementById("equipamento").value;
+      const rede = "192.168.1";
 
-        let texto = "";
+      let texto = "";
+
+      texto += "Equipamento: " + equipamento + "<br>";
+
+      if (tipo === "web" && equipamento !== "roteador") {
+        texto += "Atenção: para ter internet, precisa de 1 roteador também" + "<br>";
+      }
+
+      if (equipamento === "hub") {
+        texto += "Dica: o hub é antigo, prefira um switch" + "<br>";
+      }
+
+      if (tipo === "web") {
         texto += "Gateway: " + rede + ".1" + "<br>";
+      } else {
+        texto += "Sem gateway (rede sem internet)" + "<br>";
+      }
 
-        for (let i =1; i <= quantidade; i ++) {
-            texto += "Computador " + i + ": " + rede + "." + (i + 1) + "<br>";
-        }
+      for (let i = 1; i <= quantidade; i++) {
+        texto += "Computador " + i + ": " + rede + "." + (i + 1) + "<br>";
+      }
 
-        document.getElementById("resultado").innerHTML = texto;
+      document.getElementById("resultado").innerHTML = texto;
     }
   </script>
 </body>
