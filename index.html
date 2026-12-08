@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Rede</title>
+</head>
+<body>
+  <h1>Calculadora de Rede</h1>
+
+  <p>Quantos computadores?</p>
+  <input id="quantidade" type="number" value="10">
+
+  <button onclick="gerar()">Gerar</button>
+
+  <div id="resultado"></div>
+
+  <script>
+    function gerar() {
+        const quantidade = Number(document.getElementById("quantidade").value);
+        const rede = "192.168.1";
+
+        let texto = "";
+        texto += "Gateway: " + rede + ".1" + "<br>";
+
+        for (let i =1; i <= quantidade; i ++) {
+            texto += "Computador " + i + ": " + rede + "." + (i + 1) + "<br>";
+        }
+
+        document.getElementById("resultado").innerHTML = texto;
+    }
+  </script>
+</body>
+</html>
